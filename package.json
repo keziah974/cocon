@@ -1,0 +1,23 @@
+{
+  "name": "cocon",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Cocon — suivi cozy des dépenses mensuelles récurrentes (PWA)",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "npm run dev:api & npm run dev:web",
+    "dev:api": "npm run dev --workspace @cocon/api",
+    "dev:web": "npm run dev --workspace @cocon/web",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "db:migrate": "npm run db:migrate --workspace @cocon/api",
+    "db:seed": "npm run db:seed --workspace @cocon/api"
+  }
+}

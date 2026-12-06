@@ -1,0 +1,133 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/nunito';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/*
+ * Palette « cocon » : crème, terracotta, sauge et cacao.
+ * Toutes les paires texte/fond respectent WCAG AA (≥ 4.5:1 pour le texte courant).
+ */
+:root {
+  color-scheme: light;
+  --bg: #fbf6ee;
+  --surface: #fffdf9;
+  --surface-2: #f4ebdd;
+  --border: #e6d8c4;
+  --text: #3b2f2a;
+  --muted: #6b5a51;
+  --primary: #b5532f;
+  --primary-fg: #ffffff;
+  --primary-soft: #f7e0d2;
+  --accent: #4f7350;
+  --accent-soft: #dfe9dc;
+  --danger: #b3261e;
+  --danger-soft: #f9dedb;
+  --ring: #b5532f;
+  --shadow: 0 1px 2px rgb(59 47 42 / 0.06), 0 8px 24px -12px rgb(59 47 42 / 0.18);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme='light'])) {
+    color-scheme: dark;
+    --bg: #1f1916;
+    --surface: #2a221e;
+    --surface-2: #352b26;
+    --border: #4a3d36;
+    --text: #f5ebe0;
+    --muted: #c4b3a6;
+    --primary: #e8916b;
+    --primary-fg: #1f1916;
+    --primary-soft: #4a3026;
+    --accent: #9cc29a;
+    --accent-soft: #2f3a2d;
+    --danger: #f2a49e;
+    --danger-soft: #4a2522;
+    --ring: #e8916b;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #1f1916;
+  --surface: #2a221e;
+  --surface-2: #352b26;
+  --border: #4a3d36;
+  --text: #f5ebe0;
+  --muted: #c4b3a6;
+  --primary: #e8916b;
+  --primary-fg: #1f1916;
+  --primary-soft: #4a3026;
+  --accent: #9cc29a;
+  --accent-soft: #2f3a2d;
+  --danger: #f2a49e;
+  --danger-soft: #4a2522;
+  --ring: #e8916b;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--border);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-fg: var(--primary-fg);
+  --color-primary-soft: var(--primary-soft);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --font-display: 'Fraunces Variable', Georgia, serif;
+  --font-sans: 'Nunito Variable', system-ui, sans-serif;
+  --shadow-cozy: var(--shadow);
+  --radius-4xl: 2rem;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-bg font-sans text-ink antialiased;
+    min-height: 100dvh;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight;
+    font-variation-settings: 'SOFT' 100, 'WONK' 1;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 0.75rem;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}

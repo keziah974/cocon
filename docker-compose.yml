@@ -1,0 +1,19 @@
+# Services de développement : PostgreSQL + Mailpit (boîte mail locale pour tester « mot de passe oublié »)
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: cocon
+      POSTGRES_PASSWORD: cocon
+      POSTGRES_DB: cocon
+    ports: ['5432:5432']
+    volumes: [db-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U cocon']
+      interval: 5s
+      retries: 10
+  mail:
+    image: axllent/mailpit:latest
+    ports: ['1025:1025', '8025:8025']
+volumes:
+  db-data:
