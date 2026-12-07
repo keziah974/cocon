@@ -40,7 +40,7 @@ export function ResetPasswordPage() {
   });
 
   return (
-    <AuthLayout title="Nouveau mot de passe" subtitle="Choisis-en un bien douillet… et solide.">
+    <AuthLayout title="Nouveau mot de passe" subtitle="Choisis-en un tout neuf (et bien solide) ✨">
       {!token ? (
         <FormAlert message="Ce lien est incomplet. Redemande un e-mail de réinitialisation." />
       ) : done ? (

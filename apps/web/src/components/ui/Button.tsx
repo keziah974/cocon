@@ -2,11 +2,12 @@ import { forwardRef, type ButtonHTMLAttributes } from 'react';
 import { cn } from '@/lib/cn';
 import { Loader2 } from 'lucide-react';
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
+type Variant = 'primary' | 'lime' | 'secondary' | 'ghost' | 'danger';
 type Size = 'md' | 'lg' | 'icon';
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-primary text-primary-fg shadow-cozy hover:brightness-105 active:brightness-95',
+  primary: 'bg-primary text-primary-fg shadow-cozy hover:brightness-110',
+  lime: 'bg-lime text-lime-fg shadow-cozy hover:brightness-105',
   secondary: 'bg-surface-2 text-ink hover:bg-line/60',
   ghost: 'text-ink hover:bg-surface-2',
   danger: 'bg-danger-soft text-danger hover:brightness-95',
@@ -35,7 +36,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-full font-bold transition',
+        'press inline-flex items-center justify-center gap-2 rounded-full font-bold transition',
         'disabled:cursor-not-allowed disabled:opacity-60',
         variants[variant],
         sizes[size],

@@ -27,7 +27,7 @@ export function LoginPage() {
   });
 
   return (
-    <AuthLayout title="Bon retour 🧡" subtitle="Ton petit cocon financier t'attend.">
+    <AuthLayout title="Coucou, re ! 💜" subtitle="Tes dépenses t'attendent bien rangées.">
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <FormAlert message={serverError} />
         <Field label="E-mail" error={errors.email?.message}>

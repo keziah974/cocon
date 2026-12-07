@@ -18,7 +18,7 @@ export function Sheet({ open, onOpenChange, title, description, children }: Shee
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-[#2b201b]/40 backdrop-blur-[2px] data-[state=open]:animate-[fade-in_200ms_ease-out]" />
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-[#21103d]/45 backdrop-blur-sm data-[state=open]:animate-[fade-in_200ms_ease-out]" />
         <Dialog.Content
           className="fixed inset-x-0 bottom-0 z-50 max-h-[92dvh] overflow-y-auto rounded-t-4xl bg-surface p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-cozy outline-none data-[state=open]:animate-[sheet-up_280ms_cubic-bezier(.2,.8,.2,1)] sm:inset-auto sm:top-1/2 sm:left-1/2 sm:w-[480px] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-4xl"
           {...(description ? {} : { 'aria-describedby': undefined })}

@@ -15,7 +15,7 @@ export function PasswordStrength({ password }: { password: string }) {
     <div className="flex items-center gap-3" aria-live="polite">
       <div className="flex flex-1 gap-1" aria-hidden="true">
         {[1, 2, 3].map((i) => (
-          <span key={i} className={`h-1.5 flex-1 rounded-full ${score >= i ? 'bg-accent' : 'bg-line'}`} />
+          <span key={i} className={`h-1.5 flex-1 rounded-full ${score >= i ? 'bg-primary' : 'bg-line'}`} />
         ))}
       </div>
       <span className="text-xs font-bold text-muted">{LABELS[score]}</span>

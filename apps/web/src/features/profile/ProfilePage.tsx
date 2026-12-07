@@ -49,7 +49,7 @@ function DeleteAccountForm() {
   const [password, setPassword] = useState('');
   const remove = useApiMutation({
     fn: () => api.delete('/auth/me', { password }),
-    success: 'Compte supprimé. Prends soin de toi 🧡',
+    success: 'Compte supprimé. À bientôt peut-être 💜',
     onSuccess: () => setUser(null),
   });
   return (
@@ -125,7 +125,7 @@ export function ProfilePage() {
           {user.role === 'admin' && (
             <Link
               to="/admin"
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-accent-soft px-5 font-bold text-accent"
+              className="press inline-flex h-11 items-center gap-2 rounded-full bg-lime px-5 font-bold text-lime-fg"
             >
               <ShieldCheck className="size-4" aria-hidden="true" /> Espace administration
             </Link>

@@ -20,7 +20,7 @@ import { CategoryBreakdown } from './CategoryBreakdown';
 
 function greeting() {
   const h = new Date().getHours();
-  return h < 6 ? 'Bonne nuit' : h < 18 ? 'Bonjour' : 'Bonsoir';
+  return h < 6 ? 'Bonne nuit 🌙' : h < 18 ? 'Hello ☀️' : 'Bonsoir 🌙';
 }
 
 function itemMeta(item: MonthSummaryItem): string {
@@ -40,7 +40,7 @@ export function DashboardPage() {
   return (
     <>
       <p className="text-muted">
-        {greeting()} {user?.name} ☕
+        {greeting()} {user?.name}
       </p>
       <div className="mt-1 mb-5 flex items-center justify-between gap-2">
         <Button variant="ghost" size="icon" onClick={previous} aria-label="Mois précédent">
@@ -73,17 +73,21 @@ export function DashboardPage() {
             transition={{ duration: 0.2 }}
             className="flex flex-col gap-4"
           >
-            <Card className="relative overflow-hidden bg-primary text-primary-fg">
-              <div className="absolute -top-10 -right-10 size-40 rounded-full bg-white/10" aria-hidden="true" />
-              <p className="text-sm font-bold opacity-90">Budget du mois (lissé)</p>
-              <p className="tabular mt-1 font-display text-5xl font-semibold">{formatCents(data.totalMonthlyCents)}</p>
-              <p className="mt-3 inline-flex rounded-full bg-black/10 px-3 py-1 text-sm font-bold">
+            <Card className="relative overflow-hidden rounded-5xl border-0 bg-gradient-to-br from-[#7b2cf5] via-[#8f3dff] to-[#9b30f0] text-white">
+              <div className="absolute -top-14 -right-10 size-40 rounded-full bg-[#ff5fa2]/45" aria-hidden="true" />
+              <div className="absolute -bottom-20 left-1/3 size-36 rounded-full bg-[#c8f53b]/35" aria-hidden="true" />
+              <span className="animate-float absolute top-5 right-6 text-3xl" aria-hidden="true">
+                ✨
+              </span>
+              <p className="relative text-sm font-bold">Budget du mois (lissé)</p>
+              <p className="tabular relative mt-1 font-display text-5xl font-semibold">{formatCents(data.totalMonthlyCents)}</p>
+              <p className="relative mt-3 inline-flex rounded-full bg-lime px-3 py-1 text-sm font-extrabold text-lime-fg">
                 Réellement prélevé : <span className="tabular ml-1">{formatCents(data.totalDueCents)}</span>
               </p>
             </Card>
 
             {data.items.length === 0 ? (
-              <EmptyState icon={<Sparkles className="size-7" />} title="Un mois tout léger">
+              <EmptyState icon={<Sparkles className="size-7" />} title="Un mois tout léger 🫧">
                 Aucune dépense pour ce mois. Ajoute-en une avec le bouton +.
               </EmptyState>
             ) : (
@@ -130,6 +134,7 @@ export function DashboardPage() {
       )}
 
       <Button
+        variant="lime"
         onClick={() => setSheet('new')}
         className="fixed right-5 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 size-15 rounded-full p-0 shadow-lg"
         aria-label={`Ajouter une dépense ponctuelle en ${formatMonth(month)}`}

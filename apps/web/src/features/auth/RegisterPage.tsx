@@ -28,7 +28,7 @@ export function RegisterPage() {
   });
 
   return (
-    <AuthLayout title="Crée ton cocon" subtitle="Toutes tes dépenses récurrentes, enfin au chaud au même endroit.">
+    <AuthLayout title="Crée ton cocon ✨" subtitle="Toutes tes dépenses récurrentes, enfin rangées au même endroit.">
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <FormAlert message={serverError} />
         <Field label="Prénom" error={errors.name?.message}>

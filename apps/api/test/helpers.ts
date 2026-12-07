@@ -6,8 +6,23 @@ import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../src/app';
 import { loadEnv } from '../src/config/env';
 import { createDatabase } from '../src/db/client';
+import { Errors } from '../src/lib/errors';
 import type { MailMessage, Mailer } from '../src/lib/mailer';
 import type { FileStorage } from '../src/lib/storage';
+import type { EnergyDataProvider } from '../src/modules/energy/energy-provider';
+
+/** Faux fournisseur Linky : accepte uniquement les clés commençant par « valid- ». */
+export class FakeLinkyProvider implements EnergyDataProvider {
+  readonly id = 'conso-api';
+  tokensSeen: string[] = [];
+  async fetchDailyConsumption({ token }: { prm: string; token: string }, _start: string, end: string) {
+    this.tokensSeen.push(token);
+    if (!token.startsWith('valid-')) throw Errors.badRequest('Jeton Linky refusé : vérifie le PRM et le jeton');
+    // Comme le vrai service : données disponibles jusqu'à la veille de `end`.
+    const yesterday = new Date(Date.parse(`${end}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+    return [{ date: yesterday, kwh: 8.5 }];
+  }
+}
 
 export const ORIGIN = 'http://localhost:5173';
 
@@ -50,12 +65,14 @@ export async function createTestApp() {
 
   const mailer = new MemoryMailer();
   const storage = new MemoryStorage();
-  const app = await buildApp(env, db, { mailer, storage, energyProviders: [] });
+  const linky = new FakeLinkyProvider();
+  const app = await buildApp(env, db, { mailer, storage, energyProviders: [linky] });
   return {
     app,
     db,
     mailer,
     storage,
+    linky,
     close: async () => {
       await app.close();
       await pool.end();

@@ -1,6 +1,8 @@
 # 🏡 Cocon
 
-> Suivre ses dépenses mensuelles récurrentes (abonnements, assurances, loyer, énergie…) dans une application douce, lisible et rassurante.
+> Suivre ses dépenses mensuelles récurrentes (abonnements, assurances, loyer, énergie…) dans une application mignonne, colorée et facile à lire.
+
+**Identité visuelle** : violet acide `#7b2cf5`, citron vert acide `#c8f53b`, rose bonbon et fond lavande, titres arrondis en Fredoka. Tous les contrastes texte/fond sont calculés et respectent WCAG AA, en clair comme en sombre.
 
 Cocon est une **PWA mobile first** (installable sur l'écran d'accueil, utilisable hors ligne pour l'interface) écrite en **React + TypeScript**, avec une API **Fastify + PostgreSQL**.
 
@@ -12,7 +14,7 @@ Cocon est une **PWA mobile first** (installable sur l'écran d'accueil, utilisab
   <img src="docs/captures/bienvenue.png" width="200" alt="Écran de bienvenue">
   <img src="docs/captures/facture.png" width="200" alt="Vérification d'une facture lue automatiquement">
   <img src="docs/captures/mois-sombre.png" width="200" alt="Tableau de bord du mois en mode sombre">
-  <img src="docs/captures/energie.png" width="200" alt="Suivi de la consommation électrique">
+  <img src="docs/captures/linky-tuto.png" width="200" alt="Tutoriel de connexion du compteur Linky">
 </p>
 
 ## ✨ Fonctionnalités
@@ -21,7 +23,7 @@ Cocon est une **PWA mobile first** (installable sur l'écran d'accueil, utilisab
 - **Dépenses récurrentes** : mensuelles, bimestrielles, trimestrielles, semestrielles ou annuelles, avec début et fin. Deux montants par mois : le **budget lissé** (une assurance annuelle de 240 € compte 20 €/mois) et le montant **réellement prélevé** ce mois-ci.
 - **Dépenses ponctuelles par mois** : bouton `+` sur l'écran « Mon mois ».
 - **Factures** : stockage privé, rattachement à une dépense, consultation et suppression.
-- **Compteur électrique** : connexion d'un Linky ou relevés manuels, consommation mensuelle et coût estimé (voir [docs/ENERGIE.md](docs/ENERGIE.md)).
+- **Compteur électrique** : **chaque compte connecte son propre Linky avec sa clé personnelle**, grâce à un tutoriel guidé en 4 étapes dans l'onglet Énergie (PRM → compte Enedis → clé Conso API → prix du kWh), avec FAQ et mise à jour de la clé sans perdre l'historique. Relevés manuels possibles. Voir [docs/ENERGIE.md](docs/ENERGIE.md).
 - **Comptes** : inscription, connexion, déconnexion, changement de mot de passe, **mot de passe oublié** par e-mail, suppression du compte (RGPD).
 - **Espace admin** (`/admin`) : statistiques, recherche, activation/désactivation, promotion admin, envoi d'un lien de réinitialisation, suppression, **journal de sécurité**.
 - **PWA** : manifeste, icônes, service worker (Workbox), invite d'installation, mise à jour signalée par une notification.
@@ -37,13 +39,13 @@ Cocon est une **PWA mobile first** (installable sur l'écran d'accueil, utilisab
 | PWA | **vite-plugin-pwa** (Workbox) | Manifeste, service worker, mises à jour et précache sans configuration manuelle |
 | Style | **Tailwind CSS 4** + `tailwind-merge` | Mobile first natif, design tokens en variables CSS (thèmes clair et sombre) |
 | Composants accessibles | **Radix UI** (Dialog) | Focus piégé, Échap, ARIA corrects ; base des panneaux glissants (bottom sheets) |
-| Animations « cozy » | **Motion** (ex-Framer Motion) | Transitions douces, respect automatique de `prefers-reduced-motion` |
+| Animations | **Motion** (ex-Framer Motion) | Transitions à ressort, respect automatique de `prefers-reduced-motion` |
 | Données serveur | **TanStack Query** | Cache, invalidation, états de chargement et d'erreur |
 | Formulaires | **React Hook Form** + **Zod** | Mêmes schémas de validation que l'API (package partagé) |
 | Graphiques | **Recharts** | Léger à intégrer, infobulles, thémable via variables CSS |
 | Icônes | **lucide-react** | Trait arrondi et chaleureux, tree-shakable |
 | Notifications | **sonner** | Toasts élégants et accessibles (`aria-live`) |
-| Typographies | **Fraunces** (titres) + **Nunito** (texte), auto-hébergées via Fontsource | Douces et rondes, sans appel à Google Fonts (RGPD) |
+| Typographies | **Fredoka** (titres) + **Nunito** (texte), auto-hébergées via Fontsource | Rondes et mignonnes, sans appel à Google Fonts (RGPD) |
 | Routage | **React Router 7** | Standard, découpage du code par écran |
 
 Alternatives possibles : **shadcn/ui** (si tu veux plus de composants prêts à l'emploi sur la même base Radix + Tailwind), **Chart.js** à la place de Recharts, **TanStack Router** pour un routage entièrement typé.

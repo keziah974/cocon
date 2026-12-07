@@ -12,10 +12,23 @@
 | **TIC locale** (télé-information client) | Utilisateurs équipés de domotique | Temps réel | Module matériel (ex. ZLinky_TIC en Zigbee, dongle USB) + Home Assistant, puis envoi vers l'API Cocon | 💡 Piste future (endpoint d'ingestion) |
 | **Gaz (GRDF ADICT)** | Utilisateurs de gaz | Consommation quotidienne | Même logique d'habilitation que Data Connect | 💡 Piste future |
 
-## Fonctionnement actuel
+## Fonctionnement actuel : une clé par compte
+
+Chaque compte Cocon renseigne **sa propre clé** : rien n'est partagé entre comptes, et deux comptes peuvent suivre le même compteur, chacun avec sa clé. Un **tutoriel guidé** est intégré à l'onglet **Énergie** (`LinkyWizard.tsx`) :
+
+| Étape | Contenu du tutoriel | Vérification |
+| --- | --- | --- |
+| 1. Ton numéro PRM | Où le trouver : facture, écran du Linky (touche « + »), espace Enedis | 14 chiffres |
+| 2. Ton compte Enedis | Lien vers mon-compte-particulier.enedis.fr, ajout du compteur | Case à cocher |
+| 3. Ta clé personnelle | Lien vers conso.boris.sh, consentement, copie de la clé | Longueur minimale |
+| 4. Ton prix du kWh | Où le lire sur la facture | Nombre entre 0 et 5 € |
+
+À la fin, Cocon teste la clé **avant** de l'enregistrer. Si elle est refusée, un bouton renvoie directement à l'étape de la clé. Une FAQ (« Besoin d'aide ? ») répond aux questions courantes, et le bouton **Mettre à jour ma clé** permet de remplacer une clé expirée sans perdre l'historique.
+
+En pratique :
 
 1. L'utilisateur crée un jeton sur conso.boris.sh (consentement via son espace client Enedis).
-2. Dans l'onglet **Énergie**, il renseigne son **PRM** (14 chiffres), le jeton et le prix du kWh.
+2. Il suit le tutoriel et renseigne son **PRM** (14 chiffres), le jeton et le prix du kWh.
 3. Cocon vérifie les identifiants **avant** de les enregistrer, puis chiffre le jeton (AES-256-GCM). Le jeton n'est jamais renvoyé au navigateur.
 4. Le bouton **Synchroniser** importe jusqu'à 365 jours d'historique, puis seulement les nouveaux jours.
 5. Le coût mensuel est estimé : kWh × prix du kWh. L'abonnement reste une dépense récurrente classique.

@@ -21,6 +21,6 @@ describe('saisie des montants', () => {
 describe('robustesse du mot de passe', () => {
   it('note la longueur avant tout', () => {
     expect(passwordScore('Court1!')).toBe(0);
-    expect(passwordScore('une phrase bien douillette')).toBeGreaterThanOrEqual(2);
+    expect(passwordScore('une phrase bien solide ok')).toBeGreaterThanOrEqual(2);
   });
 });

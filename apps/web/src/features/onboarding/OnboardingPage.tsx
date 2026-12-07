@@ -78,7 +78,7 @@ export function OnboardingPage() {
         >
           {step === 0 && (
             <div className="flex flex-col items-center pt-10 text-center">
-              <Logo className="mb-6 size-20" />
+              <Logo className="animate-float mb-6 size-24" />
               <h1 className="text-4xl font-semibold">Bienvenue {user?.name} !</h1>
               <p className="mt-4 max-w-sm text-lg text-muted">
                 En quelques minutes, on rassemble tes abonnements, assurances et charges pour que tu voies enfin
@@ -88,7 +88,7 @@ export function OnboardingPage() {
                 {['Envoie tes factures, on lit le montant', 'Ajoute le reste en deux tapotements', 'Suis ton budget mois après mois'].map(
                   (t) => (
                     <li key={t} className="flex items-center gap-3 font-bold">
-                      <span className="grid size-7 place-items-center rounded-full bg-accent-soft text-accent" aria-hidden="true">
+                      <span className="grid size-7 place-items-center rounded-full bg-lime text-lime-fg" aria-hidden="true">
                         <Check className="size-4" />
                       </span>
                       {t}
@@ -120,7 +120,7 @@ export function OnboardingPage() {
                     key={p.label}
                     type="button"
                     onClick={() => setPreset({ label: p.label, category: p.category, frequency: p.frequency })}
-                    className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 font-bold transition hover:border-primary hover:bg-primary-soft"
+                    className="press inline-flex h-11 items-center gap-2 rounded-full border-2 border-line bg-surface px-4 font-bold transition hover:border-primary hover:bg-primary-soft"
                   >
                     <span aria-hidden="true">{p.emoji}</span> {p.label}
                   </button>
@@ -128,7 +128,7 @@ export function OnboardingPage() {
                 <button
                   type="button"
                   onClick={() => setPreset({})}
-                  className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-4 font-bold text-primary-fg"
+                  className="press inline-flex h-11 items-center gap-2 rounded-full bg-lime px-4 font-bold text-lime-fg"
                 >
                   + Autre
                 </button>
@@ -139,7 +139,7 @@ export function OnboardingPage() {
 
           {step === 3 && (
             <div className="flex flex-col items-center pt-10 text-center">
-              <span className="text-6xl" aria-hidden="true">🧡</span>
+              <span className="animate-float text-6xl" aria-hidden="true">💜</span>
               <h1 className="mt-4 text-4xl font-semibold">Ton cocon est prêt</h1>
               <p className="mt-3 max-w-sm text-lg text-muted">
                 {expenses.length > 0

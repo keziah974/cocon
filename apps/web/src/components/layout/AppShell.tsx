@@ -21,7 +21,7 @@ export function AppShell() {
         Aller au contenu
       </a>
       <header className="flex items-center gap-2.5 px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-2">
-        <Logo />
+        <Logo className="hover-wiggle size-9" />
         <span className="font-display text-xl font-semibold">Cocon</span>
       </header>
       <main id="contenu" tabIndex={-1} className="flex-1 px-5 pt-3 pb-32 outline-none">
@@ -40,7 +40,7 @@ export function AppShell() {
                 className={({ isActive }) =>
                   cn(
                     'flex flex-col items-center gap-1 py-2.5 text-xs font-bold transition',
-                    isActive ? 'text-primary' : 'text-muted hover:text-ink',
+                    isActive ? 'text-primary-ink' : 'text-muted hover:text-ink',
                   )
                 }
               >
@@ -48,7 +48,7 @@ export function AppShell() {
                   <>
                     <span
                       className={cn(
-                        'grid h-8 w-14 place-items-center rounded-full transition',
+                        'press grid h-8 w-14 place-items-center rounded-full transition',
                         isActive && 'bg-primary-soft',
                       )}
                     >

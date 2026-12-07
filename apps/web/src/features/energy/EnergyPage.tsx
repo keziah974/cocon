@@ -1,15 +1,19 @@
-import { RefreshCw, Unplug } from 'lucide-react';
+import { useState } from 'react';
+import { KeyRound, RefreshCw, Unplug } from 'lucide-react';
 import { formatCents, type EnergyConsumptionDto, type EnergyStatusDto } from '@cocon/shared';
 import { MonthlyBarChart } from '@/components/charts/MonthlyBarChart';
-import { Button, Card, PageHeader, Spinner } from '@/components/ui';
+import { Button, Card, PageHeader, Sheet, Spinner } from '@/components/ui';
 import { api } from '@/lib/api';
 import { formatDateTime, formatKwh, formatMonth } from '@/lib/format';
 import { keys, useApiMutation, useApiQuery } from '@/lib/queries';
 import { EnergySetup } from './EnergySetup';
+import { LinkyHelp } from './LinkyHelp';
+import { LinkyWizard } from './LinkyWizard';
 import { ManualReadings } from './ManualReadings';
 import { ENERGY_KEYS } from './keys';
 
 export function EnergyPage() {
+  const [updatingKey, setUpdatingKey] = useState(false);
   const { data: status, isLoading } = useApiQuery<EnergyStatusDto>(keys.energyStatus, '/energy/status');
   const connected = !!status?.provider;
   const { data: consumption } = useApiQuery<EnergyConsumptionDto>(
@@ -41,21 +45,21 @@ export function EnergyPage() {
         <EnergySetup />
       ) : (
         <div className="flex flex-col gap-4">
-          <Card className="bg-accent-soft">
-            <p className="text-sm font-bold text-accent">
+          <Card className="border-0 bg-lime text-lime-fg">
+            <p className="text-sm font-extrabold">
               {status.provider === 'conso-api' ? `Linky · PRM ••••${status.prm?.slice(-4)}` : 'Relevés manuels'}
             </p>
             {current ? (
               <>
                 <p className="tabular mt-1 font-display text-4xl font-semibold">{formatKwh(current.kwh)}</p>
-                <p className="mt-1 text-sm text-muted">
-                  {formatMonth(current.month)} · environ <strong className="text-ink">{formatCents(current.estimatedCents)}</strong>
+                <p className="mt-1 text-sm font-semibold">
+                  {formatMonth(current.month)} · environ <strong>{formatCents(current.estimatedCents)}</strong>
                 </p>
               </>
             ) : (
-              <p className="mt-2 text-muted">Pas encore de données.</p>
+              <p className="mt-2 font-semibold">Pas encore de données, lance une synchronisation.</p>
             )}
-            {status.lastSyncAt && <p className="mt-2 text-xs text-muted">Dernière synchro : {formatDateTime(status.lastSyncAt)}</p>}
+            {status.lastSyncAt && <p className="mt-2 text-xs font-semibold">Dernière synchro : {formatDateTime(status.lastSyncAt)}</p>}
           </Card>
 
           {months.length > 0 && (
@@ -78,6 +82,11 @@ export function EnergyPage() {
                 <RefreshCw className="size-4" aria-hidden="true" /> Synchroniser
               </Button>
             )}
+            {status.provider === 'conso-api' && (
+              <Button variant="secondary" onClick={() => setUpdatingKey(true)}>
+                <KeyRound className="size-4" aria-hidden="true" /> Mettre à jour ma clé
+              </Button>
+            )}
             <Button
               variant="danger"
               loading={disconnect.isPending}
@@ -88,6 +97,15 @@ export function EnergyPage() {
           </div>
         </div>
       )}
+      <LinkyHelp />
+      <Sheet
+        open={updatingKey}
+        onOpenChange={setUpdatingKey}
+        title="Mettre à jour ma clé"
+        description="Ton historique est conservé, seule la clé change."
+      >
+        {status && <LinkyWizard current={status} onDone={() => setUpdatingKey(false)} />}
+      </Sheet>
     </>
   );
 }
