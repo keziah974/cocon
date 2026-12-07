@@ -30,8 +30,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const setUser = (user: UserDto | null) => client.setQueryData(keys.me, user);
   const logout = async () => {
     await api.post('/auth/logout').catch(() => undefined);
-    client.clear();
+    // On vide d'abord la session (sans détruire la requête observée, sinon les gardes
+    // de navigation verraient encore l'ancien utilisateur), puis tout le reste du cache.
     setUser(null);
+    client.removeQueries({ predicate: (query) => query.queryKey[0] !== keys.me[0] });
   };
 
   return (

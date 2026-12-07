@@ -19,7 +19,7 @@ Cocon est une **PWA mobile first** (installable sur l'écran d'accueil, utilisab
 
 ## ✨ Fonctionnalités
 
-- **Premier paramétrage guidé** (`/bienvenue`) : envoi des factures (PDF, photo ou appareil photo du téléphone), lecture automatique du montant et du fournisseur, puis suggestions en un tap pour ce qui n'a pas de facture (loyer, mutuelle, salle de sport…).
+- **Premier paramétrage guidé** (`/bienvenue`) : envoi des factures PDF (plusieurs à la fois, vérifiées l'une après l'autre), lecture automatique du montant et du fournisseur, puis suggestions en un tap pour ce qui n'a pas de facture (loyer, mutuelle, salle de sport…).
 - **Dépenses récurrentes** : mensuelles, bimestrielles, trimestrielles, semestrielles ou annuelles, avec début et fin. Deux montants par mois : le **budget lissé** (une assurance annuelle de 240 € compte 20 €/mois) et le montant **réellement prélevé** ce mois-ci.
 - **Dépenses ponctuelles par mois** : bouton `+` sur l'écran « Mon mois ».
 - **Factures** : stockage privé, rattachement à une dépense, consultation et suppression.

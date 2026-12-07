@@ -135,7 +135,7 @@ export function ProfilePage() {
             className="justify-start"
             onClick={async () => {
               await logout();
-              navigate('/connexion');
+              navigate('/connexion', { replace: true });
             }}
           >
             <LogOut className="size-4" aria-hidden="true" /> Se déconnecter

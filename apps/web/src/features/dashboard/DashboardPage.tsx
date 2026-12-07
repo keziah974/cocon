@@ -1,3 +1,4 @@
+import { Twinkle } from '@/components/layout/Twinkle';
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight, Plus, Sparkles } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -76,9 +77,7 @@ export function DashboardPage() {
             <Card className="relative overflow-hidden rounded-5xl border-0 bg-gradient-to-br from-[#7b2cf5] via-[#8f3dff] to-[#9b30f0] text-white">
               <div className="absolute -top-14 -right-10 size-40 rounded-full bg-[#ff5fa2]/45" aria-hidden="true" />
               <div className="absolute -bottom-20 left-1/3 size-36 rounded-full bg-[#c8f53b]/35" aria-hidden="true" />
-              <span className="animate-float absolute top-5 right-6 text-3xl" aria-hidden="true">
-                ✨
-              </span>
+              <Twinkle className="animate-float absolute top-5 right-6 size-9" />
               <p className="relative text-sm font-bold">Budget du mois (lissé)</p>
               <p className="tabular relative mt-1 font-display text-5xl font-semibold">{formatCents(data.totalMonthlyCents)}</p>
               <p className="relative mt-3 inline-flex rounded-full bg-lime px-3 py-1 text-sm font-extrabold text-lime-fg">

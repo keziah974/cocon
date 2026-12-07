@@ -80,7 +80,7 @@ describe('contrôle d’accès', () => {
     expect((await user.request('GET', '/api/auth/me')).statusCode).toBe(401);
   });
 
-  it('refuse un fichier dont le contenu n’est pas un PDF ou une image', async () => {
+  it('refuse un fichier dont le contenu n’est pas un PDF', async () => {
     const client = new TestClient(ctx.app);
     await client.register('upload@example.com');
     const boundary = '----cocon';

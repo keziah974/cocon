@@ -103,7 +103,7 @@ export function OnboardingPage() {
             <>
               <h1 className="text-3xl font-semibold">Tes factures</h1>
               <p className="mt-2 mb-5 text-muted">
-                Électricité, box, assurance… Envoie-les ici (PDF ou photo). Tu valides toujours ce qu'on a lu.
+                Électricité, box, assurance… Envoie tes PDF ici, plusieurs à la fois si tu veux. Tu valides toujours ce qu'on a lu.
               </p>
               <InvoiceUploader onUploaded={invoiceFlow.review} />
               <AddedExpenses expenses={expenses} />

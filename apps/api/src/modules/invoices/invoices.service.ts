@@ -13,7 +13,7 @@ import { parseInvoiceText } from './invoice-parser';
 import type { TextExtractor } from './text-extractor';
 
 /** Liste blanche des types acceptés, vérifiés sur les octets réels (magic bytes), pas sur l'extension. */
-export const ALLOWED_MIME_TYPES = new Set(['application/pdf', 'image/jpeg', 'image/png', 'image/webp']);
+export const ALLOWED_MIME_TYPES = new Set(['application/pdf']);
 
 const EMPTY_EXTRACTION: InvoiceExtraction = { amountCents: null, provider: null, category: null, label: null };
 
@@ -47,7 +47,7 @@ export class InvoicesService {
   async upload(userId: string, file: { data: Buffer; filename: string }): Promise<InvoiceDto> {
     const detected = await fileTypeFromBuffer(file.data);
     if (!detected || !ALLOWED_MIME_TYPES.has(detected.mime)) {
-      throw Errors.unsupportedMedia('Formats acceptés : PDF, JPEG, PNG ou WebP');
+      throw Errors.unsupportedMedia('Seules les factures PDF sont acceptées');
     }
 
     const id = randomUUID();
