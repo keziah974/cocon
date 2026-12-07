@@ -38,3 +38,39 @@ jobs:
       - run: npm run build
       - name: Audit des dépendances de production
         run: npm audit --omit=dev --audit-level=high
+
+  docker:
+    # Construit les images de production et vérifie que la pile complète démarre.
+    runs-on: ubuntu-latest
+    needs: build-and-test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Secrets de test
+        run: |
+          cat > .env.ci <<ENV
+          APP_ORIGIN=http://localhost:8080
+          POSTGRES_PASSWORD=$(openssl rand -hex 24)
+          ENCRYPTION_KEY=$(openssl rand -base64 32)
+          ADMIN_EMAIL=admin@example.com
+          ADMIN_PASSWORD=$(openssl rand -hex 16)
+          PGADMIN_EMAIL=admin@example.com
+          PGADMIN_PASSWORD=$(openssl rand -hex 16)
+          ENV
+      - name: Build des images
+        run: docker compose -f docker-compose.prod.yml --env-file .env.ci build
+      - name: Démarrage de la pile
+        run: docker compose -f docker-compose.prod.yml --env-file .env.ci up -d --wait --wait-timeout 180
+      - name: Création du compte admin
+        run: docker compose -f docker-compose.prod.yml --env-file .env.ci run --rm seed
+      - name: Tests de fumée
+        run: |
+          curl -fsS http://localhost:8080/api/health
+          curl -fsS http://localhost:8080/ | grep -q '<div id="root">'
+          curl -fsSI http://localhost:8080/ | grep -qi 'content-security-policy'
+          curl -fsS http://localhost:8080/manifest.webmanifest | grep -q '"Cocon'
+      - name: Logs en cas d'échec
+        if: failure()
+        run: docker compose -f docker-compose.prod.yml --env-file .env.ci logs
+      - name: Arrêt
+        if: always()
+        run: docker compose -f docker-compose.prod.yml --env-file .env.ci down -v

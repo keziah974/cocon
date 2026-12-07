@@ -1,0 +1,109 @@
+# Cocon entièrement conteneurisé.
+#
+#   cp .env.prod.example .env.prod   # puis remplir les secrets
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod run --rm seed      # compte admin (une fois)
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod --profile tools up -d pgadmin   # explorer la BDD
+#
+# L'application est servie sur http://localhost:${WEB_PORT}. En production, place un proxy
+# HTTPS (Caddy, Traefik, nginx…) devant le service « web » : le cookie de session est « Secure ».
+
+name: cocon
+
+x-api-env: &api-env
+  NODE_ENV: production
+  APP_ORIGIN: ${APP_ORIGIN:?APP_ORIGIN manquant}
+  DATABASE_URL: postgres://cocon:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant}@db:5432/cocon
+  ENCRYPTION_KEY: ${ENCRYPTION_KEY:?ENCRYPTION_KEY manquant}
+  SMTP_URL: ${SMTP_URL:-}
+  MAIL_FROM: ${MAIL_FROM:-Cocon <no-reply@cocon.local>}
+  MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-8}
+  # L'API est derrière nginx : on fait confiance à X-Forwarded-For pour l'IP réelle.
+  TRUST_PROXY: 'true'
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cocon
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant}
+      POSTGRES_DB: cocon
+    volumes: [db-data:/var/lib/postgresql/data]
+    networks: [backend]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U cocon -d cocon']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    # Aucun port publié : la base n'est joignable que depuis le réseau interne.
+
+  api:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    image: cocon-api
+    restart: unless-stopped
+    environment: *api-env
+    volumes: [uploads:/data/uploads]
+    networks: [backend, frontend]
+    depends_on:
+      db: { condition: service_healthy }
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ['no-new-privileges:true']
+
+  web:
+    build: { context: ., dockerfile: apps/web/Dockerfile }
+    image: cocon-web
+    restart: unless-stopped
+    ports: ['${WEB_PORT:-8080}:8080']
+    networks: [frontend]
+    depends_on:
+      api: { condition: service_healthy }
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ['no-new-privileges:true']
+
+  # Création / promotion du compte administrateur : `run --rm seed`
+  seed:
+    image: cocon-api
+    profiles: [setup]
+    command: ['node', 'dist/db/seed.js']
+    environment:
+      <<: *api-env
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?ADMIN_EMAIL manquant}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD manquant}
+    networks: [backend]
+    depends_on:
+      db: { condition: service_healthy }
+
+  # Interface web pour explorer la base (équivalent de phpMyAdmin pour PostgreSQL).
+  # Démarré seulement avec `--profile tools`, et publié uniquement sur 127.0.0.1.
+  pgadmin:
+    image: dpage/pgadmin4:9
+    profiles: [tools]
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:?PGADMIN_EMAIL manquant}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:?PGADMIN_PASSWORD manquant}
+      PGADMIN_CONFIG_SERVER_MODE: 'True'
+      PGADMIN_CONFIG_ENHANCED_COOKIE_PROTECTION: 'True'
+      PGADMIN_CONFIG_UPGRADE_CHECK_ENABLED: 'False'
+      # Écoute IPv4 : évite l'échec de démarrage sur les hôtes sans IPv6.
+      PGADMIN_LISTEN_ADDRESS: 0.0.0.0
+    volumes:
+      - ./deploy/pgadmin/servers.json:/pgadmin4/servers.json:ro
+      - pgadmin-data:/var/lib/pgadmin
+    ports: ['127.0.0.1:${PGADMIN_PORT:-5050}:80']
+    networks: [backend]
+    depends_on:
+      db: { condition: service_healthy }
+
+volumes:
+  db-data:
+  uploads:
+  pgadmin-data:
+
+networks:
+  # La base n'est pas sur le réseau du front : nginx ne peut joindre que l'API.
+  backend:
+  frontend:
