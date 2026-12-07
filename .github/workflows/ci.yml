@@ -5,6 +5,8 @@ on:
     branches: [main, develop]
   pull_request:
     branches: [main, develop]
+  # Lancement manuel depuis l'onglet Actions
+  workflow_dispatch:
 
 permissions:
   contents: read
