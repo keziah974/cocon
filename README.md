@@ -84,7 +84,8 @@ cocon/
 │       ├── features/       # Un dossier par écran ou domaine
 │       ├── lib/            # Client API, requêtes, formatage, thème
 │       └── pwa/            # Service worker, invite d'installation
-├── deploy/nginx.conf       # Exemple de reverse proxy avec en-têtes de sécurité
+├── deploy/                 # Reverse proxy HTTPS d'exemple, configuration pgAdmin
+├── docker-compose.prod.yml # Application complète conteneurisée
 └── docs/                   # Sécurité (OWASP), faisabilité Linky
 ```
 
@@ -139,6 +140,63 @@ Les e-mails « mot de passe oublié » arrivent dans Mailpit. Si `SMTP_URL` est 
 | `npm run db:generate -w @cocon/api` | Génère une migration après modification de `schema.ts` |
 
 Pour la base de test : `createdb -O cocon cocon_test` (ou `docker compose exec db createdb -U cocon cocon_test`).
+
+## 🐳 Déploiement avec Docker (tout conteneurisé)
+
+Toute l'application tourne dans Docker grâce à `docker-compose.prod.yml` :
+
+| Service | Image | Rôle |
+| --- | --- | --- |
+| `db` | `postgres:16-alpine` | Base de données (volume persistant, aucun port publié) |
+| `api` | `cocon-api` (`apps/api/Dockerfile`) | API Fastify ; applique les migrations au démarrage |
+| `web` | `cocon-web` (`apps/web/Dockerfile`) | nginx : sert la PWA et relaie `/api` vers l'API (même origine) |
+| `seed` | `cocon-api` | Crée le compte administrateur (à lancer une fois) |
+| `pgadmin` | `dpage/pgadmin4` | Interface web pour explorer la base (optionnel) |
+
+**1. Préparer les secrets**
+
+```bash
+cp .env.prod.example .env.prod
+```
+
+Remplis `.env.prod` : `POSTGRES_PASSWORD` (`openssl rand -hex 24`), `ENCRYPTION_KEY` (`openssl rand -base64 32`), `ADMIN_PASSWORD`, et `APP_ORIGIN` (l'URL exacte de l'application dans le navigateur).
+
+**2. Construire et démarrer**
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+```
+
+**3. Créer le compte administrateur (une seule fois)**
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file .env.prod run --rm seed
+```
+
+L'application est disponible sur http://localhost:8080.
+
+### Explorer la base avec pgAdmin
+
+phpMyAdmin ne fonctionne qu'avec MySQL. Pour PostgreSQL, l'équivalent est **pgAdmin**, déjà préconfiguré avec le serveur « Cocon ». Il ne démarre qu'à la demande :
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file .env.prod --profile tools up -d pgadmin
+```
+
+Ouvre http://127.0.0.1:5050, connecte-toi avec `PGADMIN_EMAIL` / `PGADMIN_PASSWORD`, puis déplie *Cocon* : le mot de passe demandé est `POSTGRES_PASSWORD`. Les tables sont dans *Databases → cocon → Schemas → public → Tables*. Pour l'arrêter : `docker compose -f docker-compose.prod.yml stop pgadmin`.
+
+> pgAdmin n'est publié que sur `127.0.0.1` : il n'est pas accessible depuis Internet. Sur un serveur distant, passe par un tunnel SSH (`ssh -L 5050:127.0.0.1:5050 mon-serveur`).
+
+### À quoi sert `ENCRYPTION_KEY` ?
+
+Elle chiffre (AES-256-GCM) les **clés Linky** que les utilisateurs collent dans le tutoriel Énergie. Même si la base fuite, ces clés restent illisibles. Sauvegarde-la et **ne la change jamais en production** : les clés déjà enregistrées deviendraient indéchiffrables et chaque utilisateur devrait refaire « Mettre à jour ma clé ». Les mots de passe, eux, sont hachés avec Argon2 et n'en dépendent pas.
+
+### Mise en production
+
+- Place un **proxy HTTPS** (Caddy, Traefik, nginx…) devant le port 8080 : en production, le cookie de session est `Secure` et n'est envoyé qu'en HTTPS (seul `localhost` fait exception).
+- Les données persistent dans les volumes `db-data` (base) et `uploads` (factures) : pense à les sauvegarder.
+- Durcissement appliqué : utilisateurs non-root, système de fichiers en lecture seule, `no-new-privileges`, base isolée sur un réseau interne (le front ne peut joindre que l'API), en-têtes de sécurité et CSP stricte servis par nginx.
+- La CI construit les images et démarre la pile complète à chaque push.
 
 ## 🔐 Sécurité et accessibilité
 
